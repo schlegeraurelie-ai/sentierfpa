@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon sentier FPA</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap">
+<style>
+:root{
+  --magenta:#D71972; --orange:#ED7D31; --turquoise:#41B8AE; --anthracite:#252525;
+  --ivoire:#FBF8F3; --ligne:#E8E1D8; --gris:#6B6560;
+  --magenta-pale:#FBE8F1; --turquoise-pale:#E6F5F3; --orange-pale:#FDF0E6;
+  --vert1:#2F6F68; --vert2:#3E8C7F; --vert3:#7FBFB2;
+  --font:"Open Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--ivoire);color:var(--anthracite);font-family:var(--font);font-size:16px;line-height:1.55}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 70px}
+header.top{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+header.top img{width:120px;height:auto;background:#fff;border-radius:10px;padding:5px 8px}
+header.top .t{flex:1;min-width:200px}
+h1{font-weight:700;font-size:1.55rem;line-height:1.15;margin:0;text-wrap:balance}
+.eyebrow{color:var(--gris);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:.74rem}
+.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.9rem;margin-top:6px}
+.who input{max-width:240px;padding:6px 10px}
+
+/* paysage */
+.scene{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--ligne);background:#fff}
+.scene svg{display:block;width:100%;height:auto}
+.stop{cursor:pointer}
+.stop:focus{outline:none}
+.stop:focus-visible circle.ring{stroke:var(--anthracite);stroke-width:3}
+.stop.locked{cursor:not-allowed}
+@keyframes pulse{0%{r:16;opacity:.55}100%{r:30;opacity:0}}
+.pulse{animation:pulse 1.8s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none;opacity:0}}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--gris);margin:8px 2px 0}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+
+/* étapes */
+.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 18px;padding:0;list-style:none}
+.stages button{width:100%;font:inherit;text-align:left;border:1.5px solid var(--ligne);background:#fff;border-radius:12px;padding:9px 11px;cursor:pointer;color:var(--anthracite);display:flex;gap:9px;align-items:center;line-height:1.25}
+.stages button .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;border:2px solid var(--ligne);color:var(--gris);background:#fff}
+.stages button b{display:block;font-size:.86rem}
+.stages button small{display:block;font-size:.72rem;color:var(--gris)}
+.stages button.done .n{background:var(--magenta);border-color:var(--magenta);color:#fff}
+.stages button.open .n{border-color:var(--orange);color:var(--orange)}
+.stages button.locked{opacity:.55;cursor:not-allowed}
+.stages button[aria-current=true]{border-color:var(--anthracite);box-shadow:inset 0 0 0 1px var(--anthracite)}
+
+/* formulaire */
+.card{background:#fff;border:1px solid var(--ligne);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.sh{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.sh .badge{font-size:.75rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:var(--orange);padding:3px 10px;border-radius:99px}
+.sh h2{margin:0;font-size:1.2rem}
+.intro{color:var(--gris);font-size:.92rem;margin:0 0 6px}
+label.lbl{font-weight:600;font-size:.88rem;display:block;margin-bottom:5px}
+input[type=text],input[type=date],textarea{width:100%;font:inherit;color:var(--anthracite);background:#fff;border:1.5px solid var(--ligne);border-radius:8px;padding:10px 12px}
+textarea{min-height:84px;resize:vertical;line-height:1.5}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--turquoise) 45%,transparent);outline-offset:1px}
+.q{border-left:6px solid var(--c);padding-left:16px}
+.q h3{margin:0 0 2px;font-size:1rem;letter-spacing:.04em;text-transform:uppercase;color:var(--c)}
+.q p{margin:0 0 10px;font-size:.86rem;color:var(--gris)}
+.qa{--c:var(--turquoise)}.qb{--c:var(--orange)}.qc{--c:var(--magenta)}.qx{--c:var(--vert1)}
+
+.conf{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.conf input[type=range]{width:100%;accent-color:var(--magenta)}
+.conf .val{font-size:1.6rem;font-weight:700;min-width:3ch;text-align:right;font-variant-numeric:tabular-nums;color:var(--magenta)}
+.conf small{color:var(--gris);font-size:.78rem}
+.feel{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.feel label{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;border:1.5px solid var(--ligne);border-radius:12px;padding:12px 8px;cursor:pointer;font-weight:600;font-size:.9rem;background:#fff;position:relative}
+.feel input{position:absolute;opacity:0;pointer-events:none}
+.feel svg{width:34px;height:34px}
+.feel label:has(input:checked){border-color:var(--anthracite);background:var(--ivoire);box-shadow:inset 0 0 0 1px var(--anthracite)}
+.feel label:has(input:focus-visible){outline:3px solid color-mix(in srgb,var(--turquoise) 45%,transparent)}
+
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:inherit;font-weight:600;font-size:.92rem;border-radius:999px;padding:10px 20px;cursor:pointer;border:1.5px solid var(--anthracite);background:#fff;color:var(--anthracite)}
+.btn.main{background:var(--magenta);border-color:var(--magenta);color:#fff}
+.status{font-size:.86rem;color:#1E8C80;min-height:1.2em;margin-top:8px}
+.alerte{display:none;margin-top:14px;background:var(--orange-pale);border-left:5px solid var(--orange);border-radius:8px;padding:12px 14px}
+.alerte.on{display:block}
+.alerte p{margin:0 0 8px;font-size:.9rem}
+.alerte label.chk{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;font-weight:600;margin-top:10px;cursor:pointer}
+.alerte label.chk input{margin-top:4px;accent-color:var(--magenta)}
+.pill{display:inline-block;font-size:.74rem;font-weight:700;padding:2px 9px;border-radius:99px}
+.p-o{background:var(--orange-pale);color:#8A4B12;border:1px solid var(--orange)}
+.unlock{margin-top:12px}.unlock-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.unlock-row input{flex:1;min-width:200px}
+.locked-msg{text-align:center;padding:26px 16px;color:var(--gris)}
+
+/* courbe */
+.curve svg{width:100%;height:auto;display:block}
+.recap{display:grid;gap:10px}
+.rc{border:1px solid var(--ligne);border-radius:12px;padding:12px 14px;background:#fff}
+.rc .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.82rem;color:var(--gris);margin-bottom:4px}
+.rc dl{margin:0;display:grid;grid-template-columns:150px 1fr;gap:3px 12px;font-size:.88rem}
+.rc dt{font-weight:700}.rc dd{margin:0;white-space:pre-wrap}
+.note{font-size:.78rem;color:var(--gris)}
+h2.sec{font-size:1.1rem;margin:22px 0 8px}
+.pv{display:none}
+
+@media (max-width:700px){
+  .stages{grid-template-columns:1fr 1fr}
+  .feel{grid-template-columns:1fr}
+  .feel label{flex-direction:row;justify-content:flex-start}
+  .rc dl{grid-template-columns:1fr}
+  h1{font-size:1.25rem}
+}
+nav.views{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+nav.views button{font:inherit;font-weight:700;font-size:.95rem;border:1.5px solid var(--ligne);background:#fff;border-radius:12px;padding:11px;cursor:pointer;color:var(--anthracite);display:flex;gap:10px;align-items:center;justify-content:center}
+nav.views button[aria-selected=true]{background:var(--anthracite);border-color:var(--anthracite);color:#fff}
+nav.views svg{width:26px;height:26px}
+.view{display:none}.view.on{display:block}
+.garden{background:linear-gradient(180deg,#FDF3EA 0%,#FBF8F3 60%);border:1px solid var(--ligne);border-radius:18px;padding:16px 16px 6px;margin-bottom:14px}
+.garden h2{margin:0 0 2px;font-size:1.15rem}
+.gsum{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0 12px;font-size:.88rem}
+.gsum span{display:flex;align-items:center;gap:6px;font-weight:600}
+.gsum svg{width:26px;height:26px}
+.gbar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--ligne);margin-bottom:14px}
+.gbar i{display:block;height:100%}
+.parcel{margin-bottom:14px}
+.parcel h3{font-size:.82rem;letter-spacing:.05em;text-transform:uppercase;color:var(--vert1);margin:0 0 6px}
+.plants{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.plant{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--ligne);border-radius:12px;padding:8px 10px;font-size:.84rem;line-height:1.35}
+.plant svg{width:40px;height:40px;flex:none}
+.plant .hist{display:flex;gap:3px;margin-top:3px}
+.plant .hist i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.plant.flat{border-color:var(--orange)}
+.plant .tx{min-width:0}
+.plant .fl{font-size:.72rem;color:#8A4B12;font-weight:700}
+.reperes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}
+.reperes div{border-radius:10px;padding:8px 10px;font-size:.8rem;background:var(--ivoire);border:1px solid var(--ligne);display:flex;gap:8px;align-items:center;line-height:1.3}
+.reperes svg{width:30px;height:30px;flex:none}
+.grid{width:100%;border-collapse:collapse}
+.grid td{padding:9px 6px;border-bottom:1px solid var(--ligne);vertical-align:middle;font-size:.9rem}
+.grid td.it{width:52%}
+.lv{display:flex;gap:6px;justify-content:flex-end}
+.lv label{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;border:1.5px solid var(--ligne);border-radius:10px;padding:5px 6px;min-width:74px;font-size:.7rem;font-weight:600;color:var(--gris);background:#fff;position:relative}
+.lv input{position:absolute;opacity:0;pointer-events:none}
+.lv svg{width:28px;height:28px;opacity:.45}
+.lv label:has(input:checked){border-color:var(--anthracite);color:var(--anthracite);background:var(--ivoire)}
+.lv label:has(input:checked) svg{opacity:1}
+.lv label:has(input:focus-visible){outline:3px solid color-mix(in srgb,var(--turquoise) 45%,transparent)}
+.prev{font-size:.72rem;color:var(--gris);margin-top:2px}
+.pos-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pos-list button{font:inherit;font-size:.85rem;font-weight:600;border:1.5px solid var(--ligne);background:#fff;border-radius:99px;padding:7px 14px;cursor:pointer;color:var(--anthracite)}
+.pos-list button[aria-current=true]{border-color:var(--anthracite);box-shadow:inset 0 0 0 1px var(--anthracite)}
+.pos-list button.done::before{content:"✓ ";color:var(--magenta)}
+.pos-list button:disabled{opacity:.5;cursor:not-allowed}
+@media (max-width:700px){
+  .grid td{display:block;border:0;padding:4px 0}.grid tr{display:block;border-bottom:1px solid var(--ligne);padding:8px 0}
+  .grid td.it{width:auto}.lv{justify-content:flex-start}
+  .reperes{grid-template-columns:1fr}
+}
+@media print{.view{display:block!important;break-before:page}#v_sentier{break-before:auto}.lv label:not(:has(input:checked)){display:none}}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;font-size:10pt}
+  .wrap{padding:0;max-width:none}
+  .noprint{display:none!important}
+  .scene,.rc,.card{break-inside:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<style>
+.testbar{background:var(--orange);color:#fff;font-weight:700;font-size:.82rem;text-align:center;border-radius:10px;padding:8px;margin-bottom:12px;letter-spacing:.03em}
+#stages{margin:14px 0 18px;display:grid;gap:10px}
+.atgroup .ath{font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--vert1);margin:0 0 5px}
+.atrow{display:flex;flex-wrap:wrap;gap:8px}
+.stg{font:inherit;text-align:left;border:1.5px solid var(--ligne);background:#fff;border-radius:12px;padding:8px 11px;cursor:pointer;color:var(--anthracite);display:flex;gap:9px;align-items:center;line-height:1.25;min-width:132px}
+.stg .n{flex:none;min-width:26px;height:26px;padding:0 4px;border-radius:13px;display:grid;place-items:center;font-size:.76rem;font-weight:700;border:2px solid var(--ligne);color:var(--gris);background:#fff}
+.stg b{display:block;font-size:.86rem}.stg small{display:block;font-size:.72rem;color:var(--gris)}
+.stg.done .n{background:var(--magenta);border-color:var(--magenta);color:#fff}
+.stg.open .n{border-color:var(--orange);color:var(--orange)}
+.stg.locked{opacity:.5;cursor:not-allowed}
+.stg[aria-current=true]{border-color:var(--anthracite);box-shadow:inset 0 0 0 1px var(--anthracite)}
+@media (max-width:560px){nav.views{grid-template-columns:1fr}}
+@media (max-width:700px){.stg{min-width:0;flex:1 1 42%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <img src="data:image/jpeg;base64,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" alt="AUSE Formation">
+  <div class="t">
+    <div class="eyebrow">TP Formateur Professionnel d'Adultes · Livret de progression</div>
+    <h1>Mon sentier FPA</h1>
+    <div class="who"><label for="nom">Nom / prénom :</label><input type="text" id="nom" placeholder="Ex. : Payet Marie" autocomplete="name"></div>
+  </div>
+</header>
+<div class="testbar" id="testbar" hidden>VERSION TEST FORMATRICE · toutes les étapes sont ouvertes · ne pas diffuser aux apprenants</div>
+
+<nav class="views noprint" role="tablist" aria-label="Vues">
+  <button role="tab" data-v="sentier" aria-selected="true"><svg viewBox="0 0 26 26"><path d="M2,22 L10,8 L14,14 L17,10 L24,22Z" fill="#41B8AE"/><path d="M4,22 C9,19 8,16 13,15 S18,11 21,9" stroke="#D71972" stroke-width="2" fill="none" stroke-dasharray="2 2.5"/></svg>Mon sentier</button>
+  <button role="tab" data-v="acquis" aria-selected="false"><svg viewBox="0 0 26 26"><path d="M13,24 C13,18 13,12 13,6" stroke="#2F6F68" stroke-width="2" fill="none"/><path d="M13,8 Q7,6 4,10 M13,8 Q19,6 22,10 M13,12 Q8,12 6,16 M13,12 Q18,12 20,16" stroke="#3E8C7F" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Mon jardin de compétences</button>
+  <button role="tab" data-v="entreprise" aria-selected="false"><svg viewBox="0 0 26 26"><rect x="4" y="9" width="18" height="13" rx="2" fill="#ED7D31"/><path d="M9,9 V6 a2,2 0 0 1 2,-2 h4 a2,2 0 0 1 2,2 V9" stroke="#252525" stroke-width="2" fill="none"/><path d="M4,14 H22" stroke="#fff" stroke-width="1.6"/></svg>En entreprise</button>
+</nav>
+
+<div class="view on" id="v_sentier">
+  <div class="scene" id="scene" aria-label="Le sentier de la formation, du lagon au sommet"></div>
+  <div class="legend">
+    <span><i style="background:var(--magenta)"></i>Positionnement réalisé</span>
+    <span><i style="background:#fff;border:2px solid var(--orange)"></i>Ouvert, à compléter</span>
+    <span><i style="background:#fff;border:2px solid #CFC6BB"></i>À venir</span>
+  </div>
+  <div id="stages" class="noprint"></div>
+  <div class="card noprint unlock">
+    <label class="lbl" for="code_in">J'ai reçu un code pour ouvrir l'étape suivante</label>
+    <div class="unlock-row"><input type="text" id="code_in" autocomplete="off" autocapitalize="characters" placeholder="Ex. : le code donné par votre formatrice"><button class="btn main" type="button" id="code_ok">Ouvrir l'étape</button></div>
+    <div class="status" id="code_st" role="status"></div>
+  </div>
+  <section id="form"></section>
+  <h2 class="sec">Ma courbe de confiance</h2>
+  <div class="card curve" id="curve"></div>
+  <h2 class="sec">Mes bilans</h2>
+  <div class="recap" id="recap"></div>
+</div>
+
+<div class="view" id="v_acquis">
+  <div class="garden" id="garden"></div>
+</div>
+
+<div class="view" id="v_entreprise">
+  <div class="card" style="background:var(--orange-pale);border-color:var(--orange)">
+    <p style="margin:0"><b>Avant de partir</b>, fixez vos objectifs. <b>Au retour</b>, faites le point. Vos situations au jour le jour se notent dans votre <b>carnet de situations</b>.</p>
+  </div>
+  <div id="stagesbox"></div>
+</div>
+
+<div class="card noprint" style="margin-top:14px">
+  <div class="btns">
+    <button class="btn main" type="button" id="b_pdf">Enregistrer mon livret en PDF</button>
+    <button class="btn" type="button" id="b_dl">Télécharger ma sauvegarde</button>
+    <button class="btn" type="button" id="b_ul">Reprendre ma sauvegarde</button>
+    <input type="file" id="f_ul" accept=".json,application/json" hidden>
+  </div>
+  <div class="status" id="st_g" role="status"></div>
+  <p class="note"><b>À la fin de chaque CP</b> : complétez votre positionnement, enregistrez votre livret en PDF, puis envoyez-le à votre formatrice par mail ou imprimez-le. Vos réponses restent sur cet appareil, dans ce navigateur : téléchargez aussi votre sauvegarde à chaque fois.</p>
+</div>
+<p class="note" style="text-align:center;margin-top:20px">AUSE Formation · TP FPA · Outil d'auto-positionnement : ce n'est ni une note ni une validation de compétence. Intitulés des AT et CP : REAC FPA, millésime 07 du 21/12/2022 (ministère du Travail).</p>
+</div>
+
+<script>
+/* =====================================================================
+   RÉGLAGES FORMATRICE
+   ouvert:true → l'étape peut être complétée par les apprenants
+   code       → code de déblocage (crypté). Codes en clair : voir la fiche formatrice, pas ce fichier.
+   sections   → grille « Je suis capable de… » (laisser [] si pas encore prête)
+   Garder les mêmes "id" d'items si une capacité revient plus tard.
+   ===================================================================== */
+var MODE_TEST=false;
+var AT={
+  1:"AT 1 · Concevoir et préparer la formation",
+  2:"AT 2 · Animer une formation et évaluer les acquis des apprenants",
+  3:"AT 3 · Accompagner les apprenants en formation",
+  4:"AT 4 · Inscrire sa pratique professionnelle dans une démarche de qualité et de RSE"
+};
+var ETAPES=[
+  {id:"cp1",type:"cp",at:1,cp:1,lbl:"1",court:"CP1",titre:"Élaborer la progression pédagogique d'une formation multimodale à partir d'une demande",periode:"AT 1",ouvert:true,
+   intro:"Vous êtes au pied du sentier. Première étape de la montée : faites le point sur ce que vous savez faire à la fin de la CP1.",
+   sections:[
+    {titre:"Le cadre de la formation professionnelle",intro:"",items:[{id:"r1-cadre",t:"Expliquer le cadre réglementaire, contractuel et financier d'une formation, avec le vocabulaire de la formation professionnelle"}]},
+    {titre:"Analyser la demande",intro:"",items:[{id:"r1-elements",t:"Repérer les éléments constitutifs de la demande dans le cahier des charges d'un commanditaire ou dans une demande informelle"},{id:"r1-analyser",t:"Analyser une demande de formation formelle ou informelle"},{id:"r1-besoins",t:"Identifier les besoins de formation"},{id:"r1-competences",t:"Identifier les compétences et savoirs à acquérir"},{id:"r1-publics",t:"Repérer les caractéristiques des publics"},{id:"r1-accomp",t:"Identifier et quantifier les besoins d'accompagnement"}]},
+    {titre:"Construire la progression et le plan d'accompagnement",intro:"",items:[{id:"r1-objectifs",t:"Déterminer les objectifs de formation"},{id:"r1-prerequis",t:"Définir les pré-requis"},{id:"r1-modalites",t:"Définir les modalités pédagogiques et les modalités d'accompagnement"},{id:"r1-etapes",t:"Déterminer les étapes de la formation et de l'accompagnement et les durées associées"},{id:"r1-progression",t:"Rédiger une progression pédagogique et un plan d'accompagnement exploitables par soi-même ou par des tiers"}]},
+    {titre:"Anticiper et argumenter",intro:"",items:[{id:"r1-logistique",t:"Anticiper l'organisation logistique des moyens humains, matériels et pédagogiques"},{id:"r1-intervenants",t:"Prévoir les interventions des autres intervenants"},{id:"r1-argumenter",t:"Argumenter ses choix auprès du responsable de formation"}]}]},
+  {id:"cp2",type:"cp",at:1,cp:2,lbl:"2",court:"CP2",titre:"Concevoir un scénario pédagogique et d'accompagnement en intégrant la multimodalité",periode:"AT 1",ouvert:false,code:"3y10nj",
+   sections:[
+    {titre:"Les repères pour concevoir",intro:"",items:[{id:"r2-theories",t:"Expliquer les théories de l'apprentissage et leurs applications en formation d'adultes"}]},
+    {titre:"Construire le scénario pédagogique",intro:"",items:[{id:"r2-objectifs",t:"Définir les objectifs pédagogiques"},{id:"r2-etapes",t:"Déterminer et organiser les différentes étapes du scénario en tenant compte de la progressivité des apprentissages et de l'hétérogénéité des apprenants"},{id:"r2-situations",t:"Définir les situations d'apprentissage, les activités, les outils et les modalités pédagogiques associées"},{id:"r2-varier",t:"Varier les méthodes, techniques et outils pédagogiques pour maintenir l'attention"},{id:"r2-strategies",t:"Élaborer des stratégies favorisant l'analyse réflexive, les pédagogies actives et l'apprentissage par les pairs"},{id:"r2-evaluation",t:"Définir les situations d'évaluation, les activités et les modalités associées"},{id:"r2-alignement",t:"Respecter l'alignement pédagogique entre les objectifs, les contenus de formation et l'évaluation"}]},
+    {titre:"Accompagner et individualiser",intro:"",items:[{id:"r2-accueil",t:"Définir des situations d'accueil et d'accompagnement des apprenants"},{id:"r2-individualisation",t:"Prévoir des situations d'apprentissage et des activités favorisant l'individualisation"},{id:"r2-entrees",t:"Planifier et organiser l'accueil de nouveaux apprenants y compris dans des formations à entrées permanentes ou décalées"},{id:"r2-tutoral",t:"Rédiger un scénario tutoral pour les apprentissages à distance"}]},
+    {titre:"Anticiper",intro:"",items:[{id:"r2-alternatifs",t:"Anticiper les difficultés d'apprentissage et de mise en œuvre et prévoir des scénarii alternatifs"},{id:"r2-moyens",t:"Anticiper les moyens humains, matériels et pédagogiques"},{id:"r2-numerique",t:"Choisir les environnements et les services numériques pertinents"}]}]},
+  {id:"cp3",type:"cp",at:1,cp:3,lbl:"3",court:"CP3",titre:"Concevoir des activités d'apprentissage et d'évaluation en intégrant la multimodalité",periode:"AT 1",ouvert:false,code:"1r043o1",
+   sections:[
+    {titre:"Sélectionner des ressources fiables",intro:"",items:[{id:"r3-sources",t:"Repérer les sources pertinentes par rapport au domaine d'activité"},{id:"r3-bases",t:"Identifier des bases de données (images, sons, exercices…) nécessaires à la conception des activités"},{id:"r3-auteurs",t:"Citer les auteurs et propriétaires des ressources et outils utilisés"},{id:"r3-classer",t:"Qualifier, référencer et classer les ressources et outils utilisés"}]},
+    {titre:"Concevoir les activités",intro:"",items:[{id:"r3-concevoir",t:"Choisir, adapter ou concevoir des activités d'apprentissage et d'évaluation et des ressources associées, en fonction des situations d'apprentissage définies"},{id:"r3-pros",t:"S'appuyer sur les pratiques et les outils des professionnels de son domaine de spécialité pour créer les activités d'apprentissage et d'évaluation"},{id:"r3-actives",t:"Favoriser les pédagogies actives et l'autonomie des apprenants"},{id:"r3-graphique",t:"Concevoir les activités en tenant compte des règles de communication et de conception graphique"},{id:"r3-coherence",t:"Respecter la cohérence de l'ensemble des ressources utilisées"}]},
+    {titre:"Concevoir pour l'auto-formation",intro:"",items:[{id:"r3-autoformation",t:"Choisir, adapter ou concevoir des activités pédagogiques et d'évaluation spécifiques à l'autoformation"},{id:"r3-storyboard",t:"Réaliser le storyboard de capsules d'apprentissage"},{id:"r3-remediations",t:"Anticiper des remédiations automatiques dans les situations d'autoformation"}]},
+    {titre:"Rendre les activités utilisables",intro:"",items:[{id:"r3-consignes",t:"Rédiger des consignes adaptées au public et aux objectifs visés, par exemple en utilisant la méthode FALC (Facile À Lire et à Comprendre) ou adaptées aux troubles « Dys »"},{id:"r3-corriges",t:"Rédiger des corrigés"},{id:"r3-tiers",t:"Formaliser les modalités de mise en œuvre des activités d'apprentissage et d'utilisation des ressources pour la mise en œuvre par un tiers"}]}]},
+  {id:"cp4",type:"cp",at:2,cp:4,lbl:"4",court:"CP4",titre:"Animer une formation et faciliter les apprentissages selon différentes modalités",periode:"AT 2",ouvert:false,code:"3mwopc",
+   sections:[
+    {titre:"Conduire une séance",intro:"",items:[{id:"cp4-lancer",t:"Présenter aux apprenants les objectifs, les étapes et l'évaluation de la séance"},{id:"cp4-consignes",t:"Expliciter des consignes de travail"},{id:"cp4-methodes",t:"Animer une séance avec des méthodes actives, en présentiel et à distance"}]},
+    {titre:"Communiquer et faciliter",intro:"",items:[{id:"cp4-communication",t:"Adapter ma communication verbale et non verbale aux apprenants"},{id:"cp4-groupe",t:"Favoriser la participation et la collaboration dans le groupe"},{id:"cp4-difficiles",t:"Prévenir et réguler les situations difficiles dans un groupe"}]},
+    {titre:"Ajuster ma séance",intro:"",items:[{id:"cp4-adapter",t:"Adapter mon scénario en cours de séance et justifier mes changements"},{id:"cp4-handicap",t:"Adapter les espaces, outils et ressources aux apprenants en situation de handicap, dont les troubles Dys"}]}]},
+  {id:"cp5",type:"cp",at:2,cp:5,lbl:"5",court:"CP5",titre:"Évaluer les acquis de formation des apprenants",periode:"AT 2",ouvert:false,code:"1grzyri",
+   sections:[
+    {titre:"Concevoir l'évaluation",intro:"",items:[{id:"cp5-types",t:"Choisir le type d'évaluation adapté au moment de la formation (diagnostique, formative, sommative)"},{id:"cp5-criteres",t:"Rédiger des critères et des indicateurs d'évaluation"},{id:"cp5-outil",t:"Construire un outil d'évaluation et son corrigé, alignés sur les objectifs"}]},
+    {titre:"Conduire l'évaluation et restituer",intro:"",items:[{id:"cp5-conduire",t:"Conduire une évaluation avec des consignes explicites, dans un climat de confiance"},{id:"cp5-pairs",t:"Accompagner une auto-évaluation ou une évaluation par les pairs"},{id:"cp5-restituer",t:"Restituer des résultats en valorisant les acquis et en exploitant les erreurs"},{id:"cp5-bilan",t:"Rédiger un bilan pédagogique individuel ou de groupe"},{id:"cp5-handicap",t:"Adapter une évaluation à une situation de handicap, avec le référent handicap"}]}]},
+  {id:"cp6",type:"cp",at:2,cp:6,lbl:"6",court:"CP6",titre:"Remédier aux difficultés individuelles d'apprentissage",periode:"AT 2",ouvert:false,code:"1x8v6y7",
+   sections:[
+    {titre:"Repérer les difficultés",intro:"",items:[{id:"cp6-anticiper",t:"Anticiper les difficultés possibles selon le contenu et le public"},{id:"cp6-reperer",t:"Repérer les signes de difficulté ou de décrochage d'un apprenant"}]},
+    {titre:"Comprendre la difficulté",intro:"",items:[{id:"cp6-entretien",t:"Conduire un entretien d'explicitation avec un apprenant en difficulté"},{id:"cp6-causes",t:"Identifier les causes d'une difficulté d'apprentissage"}]},
+    {titre:"Remédier",intro:"",items:[{id:"cp6-strategie",t:"Co-construire une stratégie de remédiation avec l'apprenant"},{id:"cp6-activites",t:"Proposer des activités de remédiation et vérifier leur efficacité"},{id:"cp6-limites",t:"Respecter les limites de mon rôle et orienter vers le bon acteur"}]}]},
+  {id:"cp7",type:"cp",at:3,cp:7,lbl:"7",court:"CP7",titre:"Accompagner les apprenants dans leur parcours de formation",periode:"AT 3",ouvert:false,code:"1l7zi68",
+   sections:[
+    {titre:"Suivre les apprenants",intro:"",items:[{id:"cp7-besoins",t:"Repérer les besoins d'accompagnement individuels et collectifs"},{id:"cp7-decrochage",t:"Repérer les signes de décrochage et agir pour prévenir l'abandon"}]},
+    {titre:"Conduire l'accompagnement",intro:"",items:[{id:"cp7-entretien",t:"Conduire un entretien d'accompagnement en respectant ses étapes"},{id:"cp7-ajuster",t:"Proposer un ajustement de parcours et le justifier"}]},
+    {titre:"Orienter et tracer",intro:"",items:[{id:"cp7-orienter",t:"Orienter un apprenant vers l'acteur adapté à sa problématique"},{id:"cp7-tracer",t:"Tracer le suivi dans les outils prévus (synthèse d'entretien, bilan)"}]}]},
+  {id:"cp8",type:"cp",at:3,cp:8,lbl:"8",court:"CP8",titre:"Accueillir un apprenant en formation et co-construire son parcours",periode:"AT 3",ouvert:false,code:"161zj7v",
+   sections:[
+    {titre:"Accueillir et positionner",intro:"",items:[{id:"cp8-accueillir",t:"Accueillir un apprenant et lui présenter le déroulement du positionnement"},{id:"cp8-positionner",t:"Mettre en œuvre un positionnement et analyser ses résultats"},{id:"cp8-besoins",t:"Repérer les besoins, contraintes et situations particulières de l'apprenant"}]},
+    {titre:"Co-construire le parcours",intro:"",items:[{id:"cp8-restituer",t:"Restituer les résultats du positionnement lors d'un entretien"},{id:"cp8-parcours",t:"Formaliser avec l'apprenant un parcours individualisé"},{id:"cp8-handicap",t:"Collaborer avec le référent handicap pour adapter un parcours"}]}]},
+  {id:"cp9",type:"cp",at:3,cp:9,lbl:"9",court:"CP9",titre:"Tutorer les apprenants à distance",periode:"AT 3",ouvert:false,code:"yjpjyc",
+   sections:[
+    {titre:"Repérer et outiller",intro:"",items:[{id:"cp9-besoins",t:"Repérer les besoins tutoraux d'un apprenant à distance"},{id:"cp9-outil",t:"Choisir l'outil de communication adapté à la situation (synchrone ou asynchrone)"},{id:"cp9-guider",t:"Guider un apprenant dans l'utilisation d'une plateforme de formation"}]},
+    {titre:"Tutorer au quotidien",intro:"",items:[{id:"cp9-retroactions",t:"Rédiger des rétroactions adaptées à l'écrit, à l'oral ou en vidéo"},{id:"cp9-communaute",t:"Animer une communauté d'apprenants à distance (forum, mur collaboratif)"},{id:"cp9-tracer",t:"Tracer mes interventions tutorales"}]}]},
+  {id:"cp10",type:"cp",at:3,cp:10,lbl:"10",court:"CP10",titre:"Accompagner le développement professionnel des apprenants",periode:"AT 3",ouvert:false,code:"oynl2p",
+   sections:[
+    {titre:"Développer les compétences professionnelles",intro:"",items:[{id:"cp10-competences",t:"Identifier avec l'apprenant les compétences et comportements utiles à son projet"},{id:"cp10-situations",t:"Créer une situation d'apprentissage qui développe des compétences transversales"},{id:"cp10-freins",t:"Repérer les atouts et les freins au projet professionnel"}]},
+    {titre:"Accompagner vers l'entreprise",intro:"",items:[{id:"cp10-stage",t:"Accompagner une recherche de stage ou d'emploi"},{id:"cp10-tuteur",t:"Suivre une période en entreprise avec le tuteur et le livret de suivi"},{id:"cp10-retour",t:"Animer un temps réflexif au retour de l'entreprise"}]}]},
+  {id:"cp11",type:"cp",at:4,cp:11,lbl:"11",court:"CP11",titre:"Respecter et faire respecter la règlementation en vigueur en formation et dans sa spécialité",periode:"AT 4",ouvert:false,code:"3tz2en",
+   sections:[
+    {titre:"Qualité et traçabilité",intro:"",items:[{id:"cp11-obligations",t:"Identifier les obligations contractuelles et qualité d'une formation"},{id:"cp11-preuves",t:"Compléter les documents de suivi et collecter les éléments de preuve"},{id:"cp11-bilan",t:"Rédiger un bilan synthétique du déroulement d'une formation"}]},
+    {titre:"Sécurité, non-discrimination et RSE",intro:"",items:[{id:"cp11-securite",t:"Repérer et prévenir les risques d'hygiène, de santé et de sécurité"},{id:"cp11-discrimination",t:"Repérer et prévenir les comportements discriminatoires"},{id:"cp11-rse",t:"Sensibiliser les apprenants aux écogestes et à la RSE"}]}]},
+  {id:"cp12",type:"cp",at:4,cp:12,lbl:"12",court:"CP12",titre:"Réaliser une veille pour maintenir son expertise de formateur et de professionnel dans sa spécialité",periode:"AT 4",ouvert:false,code:"yporqo",
+   sections:[
+    {titre:"Organiser ma veille",intro:"",items:[{id:"cp12-sources",t:"Identifier des sources fiables dans ma spécialité et en formation professionnelle"},{id:"cp12-organiser",t:"Organiser ma veille avec un outil adapté"},{id:"cp12-reseau",t:"Identifier les réseaux et les acteurs locaux utiles"}]},
+    {titre:"Exploiter ma veille",intro:"",items:[{id:"cp12-actualiser",t:"Actualiser un contenu de formation à partir de ma veille"},{id:"cp12-partager",t:"Partager ma veille avec mes pairs ou mon organisation"}]}]},
+  {id:"cp13",type:"cp",at:4,cp:13,lbl:"13",court:"CP13",titre:"Analyser ses pratiques professionnelles",periode:"AT 4",ouvert:false,code:"12nzqbi",
+   sections:[
+    {titre:"Analyser une situation vécue",intro:"",items:[{id:"cp13-choisir",t:"Choisir une situation vécue qui relève de ma responsabilité"},{id:"cp13-distinguer",t:"Décrire la situation en distinguant faits, opinions et ressentis"},{id:"cp13-facteurs",t:"Identifier les facteurs déterminants de la situation"},{id:"cp13-theorie",t:"Mobiliser une théorie ou un modèle pour éclairer la situation"}]},
+    {titre:"Faire évoluer ma pratique",intro:"",items:[{id:"cp13-ajuster",t:"Proposer des ajustements concrets de ma pratique"},{id:"cp13-collectif",t:"Participer à une analyse de pratique collective dans un cadre bienveillant"}]}]},
+  {id:"sommet",type:"bilan",lbl:"▲",court:"Sommet",titre:"Certification",periode:"Juin",ouvert:false,code:"1hc69zn",suite:"mon métier de formateur·rice",
+   intro:"Vous êtes au sommet. Regardez le chemin parcouru depuis le lagon."}
+];
+/* Périodes en entreprise : hors sentier, toujours accessibles */
+var STAGES=[
+  {id:"stage1",titre:"Première période en entreprise",dates:"25 janvier – 26 février 2027"},
+  {id:"stage2",titre:"Seconde période en entreprise",dates:"5 avril – 7 mai 2027"}
+];
+/* ===================================================================== */
+
+(function(){
+var KEY="ause_fpa_sentier_v2",$=function(i){return document.getElementById(i);};
+if(MODE_TEST){ETAPES.forEach(function(e){e.ouvert=true;});$("testbar").hidden=false;}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function today(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);}
+function fdate(s){if(!s)return"";var p=s.split("-");return p[2]+"/"+p[1]+"/"+p[0];}
+var D={nom:"",etapes:{}};
+try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.etapes)D=s;}catch(e){}
+if(!D.ouverts)D.ouverts={};
+ETAPES.forEach(function(e){if(D.ouverts[e.id])e.ouvert=true;});
+function normCode(c){return String(c||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");}
+function hashCode(c){var x=5381,t=normCode(c);for(var i=0;i<t.length;i++){x=((x<<5)+x+t.charCodeAt(i))|0;}return (x>>>0).toString(36);}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
+$("nom").value=D.nom||"";
+$("nom").addEventListener("input",function(){D.nom=$("nom").value.trim();persist();});
+
+var REPERES=[
+  {v:1,l:"Non acquis",d:"Je ne sais pas encore le faire, ou je ne vois pas de quoi il s'agit."},
+  {v:2,l:"En cours d'acquisition",d:"Je sais le faire avec mes notes ou avec de l'aide."},
+  {v:3,l:"Acquis",d:"Je sais le faire seul·e et je peux l'expliquer à quelqu'un."}
+];
+var BILAN_CP=[
+  {id:"maitrise",t:"Ce que je maîtrise le mieux sur ce CP"},
+  {id:"consolider",t:"Une notion ou une démarche que je dois encore consolider"},
+  {id:"question",t:"Une question que je me pose encore"},
+  {id:"progresser",t:"Pour la suite, ce sur quoi j'ai particulièrement besoin de progresser"}
+];
+var BILAN_ETAPE=[
+  {id:"avec",cls:"qa",t:"Je repars avec",aide:"Une idée, un outil, une découverte ou une phrase que je garde de cette étape.",ex:"Ex. : La différence entre objectif de formation et objectif pédagogique."},
+  {id:"defi",cls:"qb",t:"Mon défi",aide:"Ce qui me paraît le plus exigeant pour moi dans la suite.",ex:"Ex. : Prendre la parole devant le groupe sans lire mes notes."},
+  {id:"action",cls:"qc",t:"Ma prochaine action",aide:"Une action concrète, avec une échéance.",ex:"Ex. : Envoyer ma candidature à deux organismes de formation d'ici fin juin."}
+];
+var FEEL={pret:"Prêt(e)",curieux:"Curieux(se)",rassurer:"Encore à rassurer / clarifier"};
+var ICON={
+ pret:'<svg viewBox="0 0 34 34"><path d="M4,28 L14,10 L20,20 L24,14 L31,28Z" fill="#41B8AE"/><path d="M14,10 L14,3 L21,5 L14,7" fill="#D71972"/></svg>',
+ curieux:'<svg viewBox="0 0 34 34"><circle cx="15" cy="15" r="9" fill="none" stroke="#ED7D31" stroke-width="3"/><path d="M22,22 L30,30" stroke="#ED7D31" stroke-width="3.4" stroke-linecap="round"/></svg>',
+ rassurer:'<svg viewBox="0 0 34 34"><path d="M6,24 a7,7 0 0 1 2,-13.6 a9,9 0 0 1 17,1.6 a6,6 0 0 1 1,12Z" fill="#9C9288"/><path d="M13,28 l-1,3 M19,28 l-1,3" stroke="#41B8AE" stroke-width="2.4" stroke-linecap="round"/></svg>'
+};
+function plantSVG(v){
+  if(v===3)return '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6,35 H34" stroke="#B49A80" stroke-width="2.4" stroke-linecap="round"/><path d="M20,35 C20,26 19,18 20,8" stroke="#2F6F68" stroke-width="2.4" fill="none" stroke-linecap="round"/><g stroke="#3E8C7F" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M20,9 Q11,5 5,11"/><path d="M20,9 Q29,5 35,11"/><path d="M20,9 Q14,1 9,3"/><path d="M20,9 Q26,1 31,3"/><path d="M20,15 Q12,14 8,20"/><path d="M20,15 Q28,14 32,20"/></g></svg>';
+  if(v===2)return '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6,35 H34" stroke="#B49A80" stroke-width="2.4" stroke-linecap="round"/><path d="M20,35 C20,30 20,26 20,20" stroke="#3E8C7F" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M20,24 C14,24 11,20 11,16 C16,16 20,19 20,24Z" fill="#7FBFB2"/><path d="M20,21 C26,21 29,17 29,13 C24,13 20,16 20,21Z" fill="#41B8AE"/></svg>';
+  return '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6,35 H34" stroke="#B49A80" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="20" cy="30" rx="6" ry="4.2" fill="#B07A4F"/><path d="M17,29 Q20,27 23,29" stroke="#E2C2A0" stroke-width="1.4" fill="none"/></svg>';
+}
+var LVCOL={1:"#B07A4F",2:"#41B8AE",3:"#2F6F68"};
+
+function rec(e){return D.etapes[e.id];}
+function isDone(e){var r=rec(e);return !!(r&&r.valide);}
+function firstOpen(){for(var i=0;i<ETAPES.length;i++){if(ETAPES[i].ouvert&&!isDone(ETAPES[i]))return i;}var l=0;ETAPES.forEach(function(e,i){if(e.ouvert)l=i;});return l;}
+var cur=firstOpen();
+
+/* ---------- paysage : sentier en lacets, 3 lacets ---------- */
+function trailPoints(n){
+  var a=Math.ceil(n/3),b=Math.ceil((n-a)/2),rows=[a,b,n-a-b],pts=[],k=0,yTop=[392,282,172],yBot=[318,208,66];
+  rows.forEach(function(cnt,r){
+    for(var j=0;j<cnt;j++){
+      var t=cnt>1?j/(cnt-1):0,x=r%2===0?95+t*770:865-t*770,y=yTop[r]+(yBot[r]-yTop[r])*t;
+      if(r===2&&j===cnt-1){x=862;y=62;}
+      pts.push([Math.round(x),Math.round(y)]);k++;
+    }
+  });
+  return pts;
+}
+var PTS=trailPoints(ETAPES.length);
+function catmull(p){
+  var d="M"+p[0][0]+","+p[0][1];
+  for(var i=0;i<p.length-1;i++){
+    var p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;
+    var c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+    d+=" C"+c1.join(",")+" "+c2.join(",")+" "+p2.join(",");
+  }return d;
+}
+function fanjan(x,y,s,c){
+  var h='<g transform="translate('+x+','+y+') scale('+s+')" fill="none" stroke="'+c+'" stroke-linecap="round">';
+  h+='<path d="M0,0 C1,-14 -1,-28 0,-40" stroke-width="2.6"/>';
+  [[-1,-40,-22,-46],[1,-40,22,-47],[0,-40,-14,-58],[0,-40,13,-59],[0,-40,-26,-36],[0,-40,27,-35],[0,-40,0,-60]].forEach(function(f){
+    h+='<path d="M'+f[0]+','+f[1]+' Q'+((f[0]+f[2])/2)+','+(f[3]-6)+' '+f[2]+','+f[3]+'" stroke-width="1.8"/>';
+  });
+  return h+'</g>';
+}
+function drawScene(){
+  var trail=catmull(PTS);
+  var h='<svg viewBox="0 0 960 440" role="img" aria-labelledby="sc_t"><title id="sc_t">Sentier de formation du lagon au sommet, '+ETAPES.length+' étapes</title>'+
+  '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCE3CF"/><stop offset=".55" stop-color="#FDF3EA"/><stop offset="1" stop-color="#FBF8F3"/></linearGradient>'+
+   '<linearGradient id="sea" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#41B8AE"/><stop offset="1" stop-color="#8FD3CB"/></linearGradient>'+
+   '<radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ED7D31" stop-opacity=".9"/><stop offset="1" stop-color="#ED7D31" stop-opacity="0"/></radialGradient></defs>'+
+  '<rect width="960" height="440" fill="url(#sky)"/>'+
+  '<circle cx="760" cy="52" r="70" fill="url(#sun)"/><circle cx="760" cy="52" r="22" fill="#F2A066"/>'+
+  '<path d="M0,250 L90,205 L160,228 L250,150 L330,190 L420,120 L500,160 L585,95 L660,140 L760,80 L862,40 L920,75 L960,60 L960,440 L0,440Z" fill="#CFE6E1"/>'+
+  '<path d="M0,300 L70,262 L150,282 L240,215 L320,245 L410,180 L500,212 L600,150 L690,170 L780,110 L862,58 L940,118 L960,112 L960,440 L0,440Z" fill="#9CCDC3"/>'+
+  '<path d="M0,345 L110,318 L210,330 L320,280 L430,292 L540,240 L640,226 L740,168 L862,90 L960,170 L960,440 L0,440Z" fill="#5FA79A"/>'+
+  '<path d="M0,400 L140,380 L260,388 L380,350 L500,340 L620,300 L730,272 L860,242 L960,260 L960,440 L0,440Z" fill="#3E8C7F"/>'+
+  '<path d="M0,404 C70,392 130,400 190,410 C260,422 330,416 400,426 L400,440 L0,440Z" fill="url(#sea)"/>'+
+  '<path d="M30,416 q20,-4 40,0 M120,422 q20,-4 40,0 M230,428 q20,-4 40,0" stroke="#fff" stroke-opacity=".7" stroke-width="2" fill="none" stroke-linecap="round"/>'+
+  '<g fill="#fff" opacity=".75"><ellipse cx="300" cy="150" rx="60" ry="11"/><ellipse cx="335" cy="142" rx="34" ry="9"/><ellipse cx="610" cy="118" rx="52" ry="9"/></g>'+
+  fanjan(40,412,1.1,"#2F6F68")+fanjan(150,428,.8,"#2F6F68")+fanjan(925,300,.9,"#2F6F68")+fanjan(30,250,.6,"#2F6F68")+
+  '<path d="'+trail+'" fill="none" stroke="#FBF8F3" stroke-width="9" stroke-linecap="round" opacity=".9"/>'+
+  '<path d="'+trail+'" fill="none" stroke="#252525" stroke-width="2.2" stroke-dasharray="2 9" stroke-linecap="round"/>';
+  var lastDone=-1;ETAPES.forEach(function(e,i){if(isDone(e))lastDone=i;});
+  if(lastDone>=1)h+='<path d="'+catmull(PTS.slice(0,lastDone+1))+'" fill="none" stroke="#D71972" stroke-width="5" stroke-linecap="round"/>';
+  ETAPES.forEach(function(e,i){
+    var p=PTS[i],done=isDone(e),open=e.ouvert&&!done,big=e.type==="bilan";
+    h+='<g class="stop'+(e.ouvert?"":" locked")+'" data-i="'+i+'" tabindex="'+(e.ouvert?0:-1)+'" role="button" aria-label="'+esc(e.court+" : "+e.titre)+(done?", réalisé":open?", à compléter":", à venir")+'">';
+    if(i===cur&&open)h+='<circle class="pulse" cx="'+p[0]+'" cy="'+p[1]+'" r="16" fill="#ED7D31"/>';
+    h+='<circle class="ring" cx="'+p[0]+'" cy="'+p[1]+'" r="'+(big?16:13)+'" fill="'+(done?"#D71972":big?"#FDF0E6":"#fff")+'" stroke="'+(done?"#fff":open?"#ED7D31":"#CFC6BB")+'" stroke-width="3"/>';
+    h+='<text x="'+p[0]+'" y="'+(p[1]+4)+'" text-anchor="middle" font-size="'+(e.lbl.length>1?10:12)+'" font-weight="700" font-family="Open Sans,Arial,sans-serif" fill="'+(done?"#fff":open?"#ED7D31":"#9C9288")+'">'+esc(e.lbl)+'</text></g>';
+  });
+  if(lastDone>=0){var me=PTS[lastDone];h+='<g transform="translate('+(me[0]-4)+','+(me[1]-42)+')" aria-hidden="true"><circle cx="4" cy="2" r="5" fill="#252525"/><path d="M4,8 L4,22 M4,12 L-4,18 M4,12 L12,16 M4,22 L-2,32 M4,22 L10,32 M12,16 L14,34" stroke="#252525" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M5,9 L-3,8 L-3,19 L3,19Z" fill="#ED7D31"/></g>';}
+  $("scene").innerHTML=h+'</svg>';
+}
+function pick(i){if(!ETAPES[i]||!ETAPES[i].ouvert)return;cur=i;render();$("form").scrollIntoView({behavior:"smooth"});}
+$("scene").addEventListener("click",function(e){var g=e.target.closest(".stop");if(g)pick(+g.dataset.i);});
+$("scene").addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var g=e.target.closest(".stop");if(g){e.preventDefault();pick(+g.dataset.i);}});
+
+/* ---------- liste groupée par AT ---------- */
+function drawStages(){
+  var h="",lastGroup=null,seenAT={};
+  ETAPES.forEach(function(e,i){
+    var g=e.type==="cp"?"AT"+e.at:"x"+i;
+    if(g!==lastGroup){if(lastGroup!==null)h+='</div></div>';h+='<div class="atgroup"><div class="ath">'+(e.type==="cp"?esc(AT[e.at])+(seenAT[e.at]?" (suite)":""):"&nbsp;")+'</div><div class="atrow">';lastGroup=g;if(e.type==="cp")seenAT[e.at]=1;}
+    var done=isDone(e),st=done?"done":e.ouvert?"open":"locked";
+    h+='<button type="button" class="stg '+st+'" data-i="'+i+'"'+(i===cur?' aria-current="true"':'')+(e.ouvert?'':' disabled')+' title="'+esc(e.titre)+'"><span class="n">'+esc(e.lbl)+'</span><span><b>'+esc(e.court)+'</b><small>'+(done?"Réalisé ✓":e.ouvert?"À compléter":"À venir")+'</small></span></button>';
+  });
+  $("stages").innerHTML=h+'</div></div>';
+}
+$("stages").addEventListener("click",function(e){var b=e.target.closest("button.stg");if(b&&!b.disabled)pick(+b.dataset.i);});
+
+/* ---------- formulaires ---------- */
+function prevConf(){for(var i=cur-1;i>=0;i--){var r=rec(ETAPES[i]);if(r&&r.valide)return {v:r.confiance,n:ETAPES[i].court};}return null;}
+function lastLevel(itemId,beforeIdx,beforeSnap){
+  /* niveau le plus récent d'une capacité avant le positionnement en cours */
+  var lv=0;
+  for(var i=0;i<=beforeIdx;i++){var r=rec(ETAPES[i]);if(!r||!r.snaps)continue;
+    var n=i===beforeIdx?beforeSnap:r.snaps.length;
+    for(var k=0;k<n;k++){if(r.snaps[k].rep[itemId])lv=r.snaps[k].rep[itemId];}}
+  return lv;
+}
+function drawForm(){
+  var e=ETAPES[cur];
+  if(!e.ouvert){$("form").innerHTML='<div class="card locked-msg">Cette étape n\'est pas encore ouverte. Elle s\'ouvre avec le code que votre formatrice donne à la fin de la CP.</div>';return;}
+  var r=rec(e)||{};
+  var h='<div class="card"><div class="sh"><span class="badge"'+(e.type==="cp"?' style="background:var(--vert1)"':'')+'>'+(e.type==="cp"?esc(e.court)+" · AT "+e.at:esc(e.court))+'</span><h2>'+esc(e.titre)+'</h2></div>'+
+    (e.intro?'<p class="intro">'+esc(e.intro)+'</p>':'')+
+    (e.type==="cp"?'<p class="intro">Positionnez-vous sur ce que vous savez faire seul·e, aujourd\'hui. Il ne s\'agit ni d\'une note ni d\'une validation du CP.</p>':'')+
+    '<div style="max-width:220px;margin-top:8px"><label class="lbl" for="f_date">Date</label><input type="date" id="f_date" value="'+esc(today())+'"></div>';
+  if(e.type==="cp"&&r.snaps&&r.snaps.length)h+='<p class="note" style="margin:10px 0 0">Vous vous êtes déjà positionné·e '+r.snaps.length+' fois sur ce CP (dernière fois le '+fdate(r.snaps[r.snaps.length-1].date)+'). Vos réponses sont reprises : modifiez ce qui a évolué.</p>';
+  h+='</div>';
+  if(e.type==="cp"){
+    if(e.sections&&e.sections.length){
+      var last=r.snaps&&r.snaps.length?r.snaps[r.snaps.length-1].rep:{};
+      h+='<div class="card"><div class="reperes">'+REPERES.map(function(x){return '<div>'+plantSVG(x.v)+'<span><b>'+x.l+'</b><br>'+x.d+'</span></div>';}).join("")+'</div></div>';
+      e.sections.forEach(function(s,si){
+        h+='<div class="card"><h3 style="margin:0 0 2px;font-size:1rem">'+(si+1)+' · '+esc(s.titre)+'</h3>'+(s.intro?'<p class="intro">'+esc(s.intro)+'</p>':'')+'<p class="note" style="margin:0 0 6px">Je suis capable de…</p><table class="grid"><tbody>';
+        s.items.forEach(function(it){
+          var pv=lastLevel(it.id,cur,0),cv=last[it.id]||0;
+          h+='<tr><td class="it">'+esc(it.t)+(pv?'<div class="prev">Lors d\'un CP précédent : '+REPERES[pv-1].l+'</div>':'')+'</td><td><div class="lv" role="radiogroup" aria-label="'+esc(it.t)+'">'+
+            REPERES.map(function(x){return '<label><input type="radio" name="it_'+it.id+'" value="'+x.v+'"'+(cv===x.v?" checked":"")+'>'+plantSVG(x.v)+x.l.replace(" d'acquisition","")+'</label>';}).join("")+'</div></td></tr>';
+        });
+        h+='</tbody></table></div>';
+      });
+    } else h+='<div class="card"><p class="note" style="margin:0">La grille de capacités de ce CP sera ajoutée par votre formatrice. Vous pouvez déjà faire votre bilan ci-dessous.</p></div>';
+    var b=r.bilan||{};
+    h+='<div class="card"><h3 style="margin:0 0 4px;font-size:1rem">Mon bilan personnel</h3>'+BILAN_CP.map(function(x){return '<label class="lbl" for="b_'+x.id+'" style="margin-top:10px">'+esc(x.t)+'</label><textarea id="b_'+x.id+'" style="min-height:62px">'+esc(b[x.id]||"")+'</textarea>';}).join("")+'</div>';
+  } else {
+    BILAN_ETAPE.forEach(function(x){h+='<div class="card q '+x.cls+'"><h3>'+esc(x.t)+'</h3><p>'+esc(x.aide)+'</p><textarea id="b_'+x.id+'" placeholder="'+esc(x.ex)+'">'+esc((r.bilan||{})[x.id]||"")+'</textarea></div>';});
+  }
+  var cf=r.confiance!=null?r.confiance:5;
+  h+='<div class="card"><label class="lbl" for="f_conf" style="font-size:1rem">Ma confiance dans ma capacité à devenir formateur·rice, aujourd\'hui</label>'+
+     '<div class="conf"><small>Pas du tout</small><input type="range" id="f_conf" min="0" max="10" step="1" value="'+cf+'"><small>Totalement</small></div>'+
+     '<div style="text-align:center"><span id="f_confv" style="font-size:1.6rem;font-weight:700;color:var(--magenta)">'+cf+'</span><span style="color:var(--gris)"> / 10</span></div>'+
+     '<div class="alerte" id="alerte"><p id="al_msg"></p>'+
+     '<label class="lbl" for="f_manque">Ce qui me manque aujourd\'hui, concrètement</label><textarea id="f_manque" style="min-height:58px">'+esc(r.manque||"")+'</textarea>'+
+     '<label class="lbl" for="f_appui" style="margin-top:10px">Ce qui m\'aiderait (formatrice, groupe, moi-même)</label><textarea id="f_appui" style="min-height:58px">'+esc(r.appui||"")+'</textarea></div></div>';
+  if(e.type==="bilan"){
+    h+='<div class="card"><label class="lbl" style="font-size:1rem">Pour aborder '+esc(e.suite)+', je me sens :</label><div class="feel" role="radiogroup">'+
+      ["pret","curieux","rassurer"].map(function(v){return '<label><input type="radio" name="feel" value="'+v+'"'+(r.feel===v?" checked":"")+'>'+ICON[v]+'<span>'+FEEL[v]+'</span></label>';}).join("")+'</div>'+
+      '<div id="clarif" '+(r.feel==="rassurer"?"":"hidden")+' style="margin-top:12px"><label class="lbl" for="f_besoin">Ce que j\'aimerais clarifier</label><textarea id="f_besoin" style="min-height:58px">'+esc(r.besoin||"")+'</textarea></div></div>';
+  }
+  h+='<div class="card"><label style="display:flex;gap:8px;font-weight:600;font-size:.92rem;cursor:pointer"><input type="checkbox" id="f_rdv"'+(r.rdv?" checked":"")+' style="accent-color:var(--magenta)">Je souhaite aborder ce point en priorité lors de mon prochain rendez-vous de suivi</label></div>';
+  var again=e.type==="cp"&&r.valide;
+  h+='<div class="card noprint"><div class="btns"><button class="btn main" type="button" id="b_val">'+(again?"Enregistrer un nouveau positionnement":"Valider mon positionnement")+'</button>'+(again?'<button class="btn" type="button" id="b_fix">Corriger le dernier</button>':'')+'</div><div class="status" id="st_f" role="status"></div><p class="note" style="margin-bottom:0">Se positionner, c\'est déjà entrer dans une démarche de progression.</p></div>';
+  $("form").innerHTML=h;
+  $("f_conf").addEventListener("input",function(){$("f_confv").textContent=this.value;checkConf();});
+  $("form").onchange=function(ev){if(ev.target.name==="feel")$("clarif").hidden=ev.target.value!=="rassurer";};
+  checkConf();
+  $("b_val").onclick=function(){save(false);};
+  if($("b_fix"))$("b_fix").onclick=function(){save(true);};
+}
+function checkConf(){
+  var v=+$("f_conf").value,p=prevConf(),msg="";
+  if(p&&v<p.v)msg="Votre confiance a baissé depuis « "+p.n+" » ("+p.v+" → "+v+"). C'est fréquent et ce n'est pas un recul : plus on découvre le métier, plus on mesure ce qu'il reste à apprendre. Mettons des mots dessus.";
+  else if(p&&v===p.v)msg="Votre confiance est stable depuis « "+p.n+" » ("+v+"/10). En montagne aussi, il y a des replats. Qu'est-ce qui vous retient pour l'instant ?";
+  else if(v<=4)msg="Vous vous situez à "+v+"/10. Chacun monte à son rythme, et c'est le rôle de la formation de vous accompagner. Précisez ce qui vous manque.";
+  $("al_msg").textContent=msg;$("alerte").classList.toggle("on",!!msg);
+}
+function save(fix){
+  var e=ETAPES[cur],r=rec(e)||{},err=[];
+  var x={date:$("f_date").value||today(),confiance:+$("f_conf").value,rdv:$("f_rdv").checked,bilan:{}};
+  (e.type==="cp"?BILAN_CP:BILAN_ETAPE).forEach(function(b){x.bilan[b.id]=$("b_"+b.id).value.trim();if(!x.bilan[b.id])err.push(b.t);});
+  var al=$("alerte").classList.contains("on");x.manque=al?$("f_manque").value.trim():"";x.appui=al?$("f_appui").value.trim():"";
+  if(e.type==="bilan"){var f=document.querySelector('#form input[name=feel]:checked');x.feel=f?f.value:"";if(!x.feel)err.push("comment vous vous sentez");x.besoin=x.feel==="rassurer"?$("f_besoin").value.trim():"";}
+  var rep={},miss=0;
+  if(e.type==="cp")(e.sections||[]).forEach(function(s){s.items.forEach(function(it){var c=document.querySelector('input[name="it_'+it.id+'"]:checked');if(c)rep[it.id]=+c.value;else miss++;});});
+  if(miss||err.length){$("st_f").style.color="#B4531A";$("st_f").textContent=(miss?miss+" capacité(s) sans réponse. ":"")+(err.length?"À compléter : "+err.join(", ")+".":"");return;}
+  var first=!r.valide;
+  Object.keys(x).forEach(function(k){r[k]=x[k];});r.valide=true;
+  if(e.type==="cp"){r.snaps=r.snaps||[];if(fix&&r.snaps.length)r.snaps[r.snaps.length-1]={date:x.date,rep:rep};else r.snaps.push({date:x.date,rep:rep});}
+  D.etapes[e.id]=r;persist();render();
+  $("st_f").style.color="";$("st_f").textContent=first?"Positionnement enregistré. Votre randonneur avance et votre jardin est à jour.":fix?"Dernier positionnement corrigé.":"Nouveau positionnement enregistré : regardez l'évolution dans votre jardin.";
+}
+
+/* ---------- jardin ---------- */
+function drawGarden(){
+  var n={1:0,2:0,3:0},tot=0,body="";
+  ETAPES.forEach(function(e,i){
+    if(e.type!=="cp"||!e.sections||!e.sections.length)return;
+    var r=rec(e);if(!r||!r.snaps||!r.snaps.length)return;
+    var cells="";
+    e.sections.forEach(function(s){s.items.forEach(function(it){
+      var hist=[];
+      ETAPES.forEach(function(e2,j){var r2=rec(e2);if(r2&&r2.snaps&&j<=i)r2.snaps.forEach(function(sn){if(sn.rep[it.id])hist.push({v:sn.rep[it.id],d:sn.date});});});
+      if(!hist.length)return;
+      var lastV=hist[hist.length-1].v,flat=hist.length>1&&lastV<3&&lastV<=hist[hist.length-2].v;
+      n[lastV]++;tot++;
+      cells+='<div class="plant'+(flat?" flat":"")+'">'+plantSVG(lastV)+'<div class="tx">'+esc(it.t)+
+        '<div class="hist">'+hist.map(function(x){return '<i title="'+fdate(x.d)+' : '+REPERES[x.v-1].l+'" style="background:'+LVCOL[x.v]+'"></i>';}).join("")+'</div>'+
+        (flat?'<div class="fl">Pas encore de progression depuis le positionnement précédent</div>':'')+'</div></div>';
+    });});
+    body+='<div class="parcel"><h3>'+esc(e.court)+' · '+esc(e.titre)+'</h3><div class="plants">'+cells+'</div></div>';
+  });
+  var h='<h2>Mon jardin de compétences</h2><p class="note" style="margin:0">Chaque capacité est une plante : graine (non acquis), pousse (en cours), fanjan (acquis). Les pastilles montrent son évolution à chaque positionnement.</p>';
+  if(!tot){$("garden").innerHTML=h+'<p class="note" style="margin:12px 0">Votre jardin se remplira dès votre premier positionnement sur un CP.</p>';return;}
+  h+='<div class="gsum"><span>'+plantSVG(1)+n[1]+' graine'+(n[1]>1?"s":"")+'</span><span>'+plantSVG(2)+n[2]+' pousse'+(n[2]>1?"s":"")+'</span><span>'+plantSVG(3)+n[3]+' fanjan'+(n[3]>1?"s":"")+'</span></div>'+
+    '<div class="gbar" role="img" aria-label="'+n[3]+' acquis, '+n[2]+' en cours, '+n[1]+' non acquis"><i style="width:'+(n[3]/tot*100)+'%;background:#2F6F68"></i><i style="width:'+(n[2]/tot*100)+'%;background:#41B8AE"></i><i style="width:'+(n[1]/tot*100)+'%;background:#B07A4F"></i></div>';
+  $("garden").innerHTML=h+body;
+}
+
+/* ---------- courbe ---------- */
+function drawCurve(){
+  var W=880,H=220,L=40,R=24,T=22,B=40,pts=[];
+  ETAPES.forEach(function(e,i){var r=rec(e);if(r&&r.valide)pts.push([i,r.confiance]);});
+  var x=function(i){return L+i*(W-L-R)/(ETAPES.length-1);},y=function(v){return T+(10-v)*(H-T-B)/10;};
+  var h='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Évolution de ma confiance sur 10">';
+  [0,5,10].forEach(function(v){h+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#E8E1D8"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11" fill="#6B6560">'+v+'</text>';});
+  ETAPES.forEach(function(e,i){h+='<text x="'+x(i)+'" y="'+(H-14)+'" text-anchor="middle" font-size="11" fill="'+(isDone(e)?"#252525":"#9C9288")+'">'+esc(e.lbl)+'</text>';});
+  if(pts.length){
+    var d=pts.map(function(p,k){return (k?"L":"M")+x(p[0])+","+y(p[1]);}).join(" ");
+    if(pts.length>1)h+='<path d="'+d+' L'+x(pts[pts.length-1][0])+','+y(0)+' L'+x(pts[0][0])+','+y(0)+'Z" fill="#41B8AE" opacity=".15"/>';
+    h+='<path d="'+d+'" fill="none" stroke="#D71972" stroke-width="3" stroke-linejoin="round"/>';
+    pts.forEach(function(p,k){var last=k===pts.length-1,down=k>0&&p[1]<=pts[k-1][1],col=down?"#ED7D31":"#D71972";h+='<circle cx="'+x(p[0])+'" cy="'+y(p[1])+'" r="'+(last?7:5)+'" fill="'+(last?col:"#fff")+'" stroke="'+col+'" stroke-width="2.5"/><text x="'+x(p[0])+'" y="'+(y(p[1])-12)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#252525">'+p[1]+'</text>';});
+  } else h+='<text x="'+(W/2)+'" y="'+(H/2)+'" text-anchor="middle" font-size="13" fill="#6B6560">Votre courbe apparaîtra dès votre premier positionnement.</text>';
+  $("curve").innerHTML=h+'</svg><p class="note" style="margin:6px 0 0">1 à 13 = CP · ▲ = certification. Point orange : confiance stable ou en baisse.</p>';
+}
+function drawRecap(){
+  var h="";
+  ETAPES.forEach(function(e){var r=rec(e);if(!r||!r.valide)return;
+    var lab=e.type==="cp"?BILAN_CP:BILAN_ETAPE,cnt="";
+    if(e.type==="cp"&&r.snaps&&r.snaps.length&&e.sections.length){var c={1:0,2:0,3:0},rep=r.snaps[r.snaps.length-1].rep;Object.keys(rep).forEach(function(k){c[rep[k]]++;});cnt='<span>'+c[3]+' acquis · '+c[2]+' en cours · '+c[1]+' non acquis</span>';}
+    h+='<div class="rc"><div class="h"><b style="color:#D71972">'+esc(e.court)+'</b><span>'+esc(e.titre)+'</span><span>'+fdate(r.date)+'</span><span>Confiance '+r.confiance+'/10</span>'+cnt+(r.rdv?'<span class="pill p-o">À aborder en rendez-vous</span>':'')+'</div><dl>'+
+      lab.map(function(b){return '<dt>'+esc(b.t)+'</dt><dd>'+esc((r.bilan||{})[b.id])+'</dd>';}).join("")+
+      (r.feel?'<dt>Je me sens</dt><dd>'+esc(FEEL[r.feel])+(r.besoin?" – à clarifier : "+esc(r.besoin):"")+'</dd>':'')+
+      (r.manque?'<dt>Ce qui me manque</dt><dd>'+esc(r.manque)+'</dd>':'')+(r.appui?'<dt>Ce qui m\'aiderait</dt><dd>'+esc(r.appui)+'</dd>':'')+'</dl></div>';
+  });
+  h+=stagesRecap();
+  $("recap").innerHTML=h||'<p class="note">Aucun positionnement pour le moment.</p>';
+}
+function stagesRecap(){
+  var h="";(STAGES||[]).forEach(function(st){var r=(D.stages||{})[st.id];if(!r)return;var a=r.avant||{},b=r.retour||{};if(!a.obj1&&!b.fait)return;
+    var nm=function(l){return (l||[]).map(function(id){var c=ETAPES.filter(function(e){return e.id===id;})[0];return c?c.court:id;}).join(", ");};
+    h+='<div class="rc"><div class="h"><b style="color:#ED7D31">'+esc(st.titre)+'</b><span>'+esc(st.dates)+'</span></div><dl>'+
+      (a.struct?'<dt>Structure</dt><dd>'+esc(a.struct)+'</dd>':'')+
+      [1,2,3].map(function(k){return a["obj"+k]?'<dt>Objectif '+k+'</dt><dd>'+esc(a["obj"+k])+(b["att"+k]?' → <b>'+({oui:"Atteint",partiel:"Partiellement",non:"Pas encore"})[b["att"+k]]+'</b>':'')+'</dd>':'';}).join("")+
+      (a.cp&&a.cp.length?'<dt>CP visés</dt><dd>'+nm(a.cp)+'</dd>':'')+(b.cp&&b.cp.length?'<dt>CP mobilisés</dt><dd>'+nm(b.cp)+'</dd>':'')+
+      (b.fait?'<dt>Ce que j\'ai fait</dt><dd>'+esc(b.fait)+'</dd>':'')+(b.situ?'<dt>Situation marquante</dt><dd>'+esc(b.situ)+'</dd>':'')+(b.ramene?'<dt>Ce que je ramène</dt><dd>'+esc(b.ramene)+'</dd>':'')+'</dl></div>';});
+  return h;
+}
+function render(){drawScene();drawStages();drawForm();drawCurve();drawRecap();drawGarden();}
+render();
+function tryCode(){
+  var v=$("code_in").value;if(!normCode(v)){$("code_st").textContent="Saisissez le code donné par votre formatrice.";return;}
+  var hc=hashCode(v),idx=-1;ETAPES.forEach(function(e,i){if(e.code&&e.code===hc)idx=i;});
+  if(idx<0){$("code_st").textContent="Ce code ne correspond à aucune étape. Vérifiez l'orthographe.";return;}
+  var e=ETAPES[idx];
+  if(e.ouvert){$("code_st").textContent="L'étape "+e.court+" est déjà ouverte.";}
+  else{e.ouvert=true;D.ouverts[e.id]=true;persist();$("code_st").textContent="Bravo : l'étape "+e.court+" est ouverte. Vous pouvez vous positionner.";}
+  $("code_in").value="";cur=idx;render();$("form").scrollIntoView({behavior:"smooth"});
+}
+$("code_ok").addEventListener("click",tryCode);
+$("code_in").addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();tryCode();}});
+
+
+/* ---------- périodes en entreprise ---------- */
+if(!D.stages)D.stages={};
+var CPS=ETAPES.filter(function(e){return e.type==="cp";});
+var ATTEINT={oui:"Atteint",partiel:"Partiellement",non:"Pas encore"};
+function cpChecks(name,sel){return '<div class="chips" style="display:flex;flex-wrap:wrap;gap:6px">'+CPS.map(function(c){return '<label title="'+esc(c.titre)+'" style="display:flex;gap:5px;align-items:center;border:1.5px solid var(--ligne);border-radius:99px;padding:5px 10px;font-size:.82rem;cursor:pointer;background:#fff"><input type="checkbox" name="'+name+'" value="'+c.id+'"'+((sel||[]).indexOf(c.id)>=0?" checked":"")+' style="accent-color:var(--magenta)">'+esc(c.court)+'</label>';}).join("")+'</div>';}
+function retObjs(id){
+  var r=D.stages[id]||{},a=r.avant||{},b=r.retour||{},h="";
+  [1,2,3].forEach(function(k){var o=a["obj"+k];if(!o)return;
+    h+='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px"><span style="flex:1;min-width:200px;font-size:.9rem">'+esc(o)+'</span><select id="'+id+'_att'+k+'" style="width:auto">'+['<option value="">Mon objectif est…</option>'].concat(Object.keys(ATTEINT).map(function(v){return '<option value="'+v+'"'+(b["att"+k]===v?" selected":"")+'>'+ATTEINT[v]+'</option>';})).join("")+'</select></div>';});
+  return h||'<p class="note">Vos objectifs apparaîtront ici pour faire le point au retour.</p>';
+}
+function drawStagesBox(){
+  var h="";
+  STAGES.forEach(function(st){
+    var r=D.stages[st.id]||{avant:{},retour:{}},a=r.avant||{},b=r.retour||{};
+    var objs=[a.obj1,a.obj2,a.obj3].filter(Boolean);
+    h+='<div class="card" id="box_'+st.id+'"><div class="sh"><span class="badge">'+esc(st.dates)+'</span><h2>'+esc(st.titre)+'</h2></div>'+
+     '<h3 style="font-size:.95rem;margin:14px 0 4px;color:var(--turquoise);text-transform:uppercase;letter-spacing:.04em">Avant de partir</h3>'+
+     '<label class="lbl" for="'+st.id+'_struct">Type de structure d\'accueil et public (sans nom de personne)</label><input type="text" id="'+st.id+'_struct" value="'+esc(a.struct||"")+'" placeholder="Ex. : organisme de formation, public demandeurs d\'emploi, formations sécurité">'+
+     [1,2,3].map(function(k){return '<label class="lbl" for="'+st.id+'_obj'+k+'" style="margin-top:10px">Mon objectif '+k+' pour cette période</label><input type="text" id="'+st.id+'_obj'+k+'" value="'+esc(a["obj"+k]||"")+'" placeholder="'+["Ex. : animer au moins une séquence de 30 min en autonomie","Ex. : observer 2 entretiens de suivi menés par mon tuteur","Ex. : concevoir une évaluation et la faire passer"][k-1]+'">';}).join("")+
+     '<label class="lbl" style="margin-top:10px">Les CP que j\'espère mobiliser</label>'+cpChecks(st.id+"_cpav",a.cp)+
+     '<label class="lbl" for="'+st.id+'_besoin" style="margin-top:10px">Ce qui m\'inquiète ou ce dont j\'ai besoin avant de partir</label><textarea id="'+st.id+'_besoin" style="min-height:58px">'+esc(a.besoin||"")+'</textarea>'+
+     '<h3 style="font-size:.95rem;margin:20px 0 4px;color:var(--magenta);text-transform:uppercase;letter-spacing:.04em">Au retour</h3>'+
+     '<div id="'+st.id+'_retobjs">'+retObjs(st.id)+'</div>'+
+     '<label class="lbl" for="'+st.id+'_fait" style="margin-top:12px">Ce que j\'ai fait concrètement (activités, durées, publics)</label><textarea id="'+st.id+'_fait" style="min-height:70px">'+esc(b.fait||"")+'</textarea>'+
+     '<label class="lbl" style="margin-top:10px">Les CP que j\'ai réellement mobilisés</label>'+cpChecks(st.id+"_cpre",b.cp)+
+     '<label class="lbl" for="'+st.id+'_situ" style="margin-top:10px">Ma situation la plus marquante (reprise de mon carnet)</label><textarea id="'+st.id+'_situ" style="min-height:58px">'+esc(b.situ||"")+'</textarea>'+
+     '<label class="lbl" for="'+st.id+'_ramene" style="margin-top:10px">Ce que je ramène pour la suite de la formation</label><textarea id="'+st.id+'_ramene" style="min-height:58px">'+esc(b.ramene||"")+'</textarea>'+
+     '<div class="status" id="'+st.id+'_st" role="status"></div></div>';
+  });
+  $("stagesbox").innerHTML=h;
+}
+function collectStage(id){
+  var g=function(x){var el=$(id+"_"+x);return el?el.value.trim():"";},ck=function(n){return Array.prototype.map.call(document.querySelectorAll('input[name="'+id+'_'+n+'"]:checked'),function(c){return c.value;});};
+  var r=D.stages[id]||{avant:{},retour:{}};
+  r.avant={struct:g("struct"),obj1:g("obj1"),obj2:g("obj2"),obj3:g("obj3"),cp:ck("cpav"),besoin:g("besoin")};
+  r.retour={fait:g("fait"),situ:g("situ"),ramene:g("ramene"),cp:ck("cpre"),att1:g("att1"),att2:g("att2"),att3:g("att3")};
+  D.stages[id]=r;persist();
+}
+var stt;
+$("stagesbox").addEventListener("input",function(e){var box=e.target.closest(".card");if(!box)return;var id=box.id.replace("box_","");clearTimeout(stt);stt=setTimeout(function(){collectStage(id);
+  if(/_obj\d$/.test(e.target.id)){$(id+"_retobjs").innerHTML=retObjs(id);}
+  $(id+"_st").textContent="Enregistré.";drawRecap();},400);});
+$("stagesbox").addEventListener("change",function(e){var box=e.target.closest(".card");if(!box)return;var id=box.id.replace("box_","");collectStage(id);
+  drawRecap();});
+drawStagesBox();
+
+/* ---------- vues ---------- */
+document.querySelectorAll("nav.views button").forEach(function(b){b.addEventListener("click",function(){
+  document.querySelectorAll("nav.views button").forEach(function(o){o.setAttribute("aria-selected",o===b?"true":"false");});
+  document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id==="v_"+b.dataset.v);});
+});});
+
+/* ---------- PDF & sauvegarde ---------- */
+$("b_pdf").addEventListener("click",function(){if(!D.nom){$("st_g").textContent="Indiquez votre nom et votre prénom en haut de la page avant d'enregistrer le PDF.";$("nom").focus();return;}var t=document.title;document.title="Livret_progression_FPA_"+(D.nom||"").replace(/[^\wÀ-ÿ-]+/g,"_");window.print();setTimeout(function(){document.title=t;},1000);$("st_g").textContent="Choisissez « Enregistrer au format PDF » comme imprimante.";});
+$("b_dl").addEventListener("click",function(){
+  var blob=new Blob([JSON.stringify({app:"AUSE-FPA-sentier",version:2,data:D},null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Sentier_FPA_"+(D.nom||"sauvegarde").replace(/[^\wÀ-ÿ-]+/g,"_")+"_"+today()+".json";
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);$("st_g").textContent="Sauvegarde téléchargée.";
+});
+$("b_ul").addEventListener("click",function(){$("f_ul").click();});
+$("f_ul").addEventListener("change",function(){
+  var f=$("f_ul").files[0];if(!f)return;var rd=new FileReader();
+  rd.onload=function(){try{var j=JSON.parse(rd.result);if(!j||!j.data||!j.data.etapes)throw 0;
+    Object.keys(j.data.etapes).forEach(function(k){var a=D.etapes[k],b=j.data.etapes[k];
+      if(!a||(!a.valide&&b.valide)||((b.snaps||[]).length>(a.snaps||[]).length))D.etapes[k]=b;});
+    Object.keys(j.data.ouverts||{}).forEach(function(k){D.ouverts[k]=true;ETAPES.forEach(function(e){if(e.id===k)e.ouvert=true;});});
+    if(!D.nom&&j.data.nom){D.nom=j.data.nom;$("nom").value=D.nom;}
+    D.stages=D.stages||{};Object.keys(j.data.stages||{}).forEach(function(k){if(!D.stages[k])D.stages[k]=j.data.stages[k];});
+    persist();cur=firstOpen();render();drawStagesBox();$("st_g").textContent="Sauvegarde chargée : votre livret est à jour.";
+  }catch(e){$("st_g").textContent="Ce fichier n'est pas une sauvegarde du sentier. Choisissez le fichier « Sentier_FPA_….json ».";}$("f_ul").value="";};
+  rd.readAsText(f);
+});
+})();
+</script>
+</body>
+</html>
